@@ -1,0 +1,25 @@
+{
+  "name": "シマエナガのけいさんチャレンジ",
+  "short_name": "けいさんチャレンジ",
+  "description": "シマエナガといっしょに、たのしく計算トレーニング！",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fffaf0",
+  "theme_color": "#dff2f2",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "shima-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dff2f2">
+  <meta name="description" content="シマエナガといっしょに、たのしく計算トレーニング！">
+  <title>シマエナガのけいさんチャレンジ</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="shima-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="ホームへ">
+        <img src="shimaenaga.svg" alt="" class="brand-bird">
+        <span>けいさんチャレンジ</span>
+      </a>
+      <button id="records-open" class="text-button" type="button">きろく <span aria-hidden="true">›</span></button>
+    </header>
+
+    <section id="home-screen" class="screen active" aria-labelledby="home-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">まいにち ちょっとずつ</p>
+          <h1 id="home-title">めくって、こたえて、<br>ぐんぐんレベルアップ！</h1>
+          <p class="hero-sub">シマエナガといっしょに<br>たのしく計算してみよう。</p>
+        </div>
+        <img src="shimaenaga.svg" alt="ふわふわのシマエナガ" class="hero-bird">
+      </div>
+
+      <div class="section-heading">
+        <h2>きょうのチャレンジ</h2>
+        <span>すきな計算をえらんでね</span>
+      </div>
+      <div class="mode-list">
+        <button class="mode-card" data-mode="1" type="button">
+          <span class="mode-number">①</span><span class="mode-info"><strong>たし算 その1</strong><small>こたえが10まで</small></span><span class="mode-count">45もん</span><span class="mode-arrow">›</span>
+        </button>
+        <button class="mode-card" data-mode="2" type="button">
+          <span class="mode-number">②</span><span class="mode-info"><strong>ひき算 その1</strong><small>こたえが1〜9</small></span><span class="mode-count">45もん</span><span class="mode-arrow">›</span>
+        </button>
+        <button class="mode-card" data-mode="3" type="button">
+          <span class="mode-number">③</span><span class="mode-info"><strong>たし算 その2</strong><small>こたえが11〜19</small></span><span class="mode-count">54もん</span><span class="mode-arrow">›</span>
+        </button>
+        <button class="mode-card" data-mode="4" type="button">
+          <span class="mode-number">④</span><span class="mode-info"><strong>ひき算 その2</strong><small>10だいからひく</small></span><span class="mode-count">36もん</span><span class="mode-arrow">›</span>
+        </button>
+      </div>
+      <div class="home-footer"><img src="shimaenaga.svg" alt="" aria-hidden="true"><p>まちがえても だいじょうぶ。<br>ゆっくり たしかめよう！</p></div>
+    </section>
+
+    <section id="quiz-screen" class="screen" aria-labelledby="quiz-title">
+      <div class="quiz-topline">
+        <button id="quit-quiz" class="back-button" type="button">‹ もどる</button>
+        <span id="quiz-mode-label" class="quiz-mode-label">① たし算</span>
+        <span id="progress-label" class="progress-label">1 / 45もん</span>
+      </div>
+      <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+      <div class="question-card">
+        <p class="question-caption">つぎの こたえは なにかな？</p>
+        <h2 id="quiz-title" class="question-text">3 ＋ 4 ＝ ？</h2>
+      </div>
+      <div id="feedback" class="feedback" aria-live="polite" aria-atomic="true">　</div>
+      <div id="answer-grid" class="answer-grid" aria-label="答えを選ぶ"></div>
+      <p id="elapsed" class="elapsed">けいかじかん　00:00</p>
+      <div class="quiz-hint">こたえを ひとつ おしてね</div>
+    </section>
+
+    <section id="result-screen" class="screen" aria-labelledby="result-title">
+      <div class="result-bird-wrap"><img src="shimaenaga.svg" alt="" class="result-bird"></div>
+      <p class="eyebrow centered">CHALLENGE CLEAR!</p>
+      <h2 id="result-title" class="result-title">ぜんぶ できたね！</h2>
+      <div class="result-card">
+        <div class="result-time-label">かかったじかん</div>
+        <div id="result-time" class="result-time">00:00</div>
+        <div class="result-stats">
+          <div><strong id="result-accuracy">100%</strong><span>正答率</span></div>
+          <div><strong id="result-mistakes">0回</strong><span>まちがい</span></div>
+          <div><strong id="result-count">45問</strong><span>チャレンジ</span></div>
+        </div>
+        <p id="best-message" class="best-message"></p>
+      </div>
+      <button id="retry-mode" class="primary-button" type="button">もういちどチャレンジ</button>
+      <button id="home-from-result" class="secondary-button" type="button">ホームにもどる</button>
+    </section>
+
+    <section id="records-screen" class="screen" aria-labelledby="records-title">
+      <div class="screen-heading-row"><button id="records-back" class="back-button" type="button">‹ ホーム</button><h2 id="records-title">きろく</h2></div>
+      <p class="records-intro">この端末に保存されたチャレンジ記録だよ。</p>
+      <div id="best-list" class="best-list"></div>
+      <div class="section-heading history-heading"><h2>さいきんのチャレンジ</h2><span>新しい順</span></div>
+      <div id="history-list" class="history-list"></div>
+      <button id="clear-records" class="danger-button" type="button">きろくを けす</button>
+      <p class="storage-note">※記録はこのiPhone・iPadのブラウザ内に保存されます。端末やブラウザを変えると共有されません。</p>
+    </section>
+
+    <footer class="app-footer">© シマエナガのけいさんチャレンジ</footer>
+  </main>
+  <script src="problem-bank.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
