@@ -72,7 +72,10 @@
     $('quiz-title').textContent = `${problem.a} ${problem.op} ${problem.b} ＝ ？`;
     $('progress-label').textContent = `${state.index + 1} / ${state.problems.length}もん`;
     $('progress-fill').style.width = `${(state.index / state.problems.length) * 100}%`;
-    const answers = problem.answer >= 10 ? Array.from({ length: 10 }, (_, i) => i + 10) : Array.from({ length: 9 }, (_, i) => i + 1);
+    let answers;
+    if (state.mode === 1) answers = Array.from({ length: 9 }, (_, i) => i + 2); // 2〜10
+    else if (state.mode === 3) answers = Array.from({ length: 9 }, (_, i) => i + 11); // 11〜19
+    else answers = Array.from({ length: 9 }, (_, i) => i + 1); // 1〜9
     const grid = $('answer-grid');
     grid.replaceChildren();
     answers.forEach(answer => {
