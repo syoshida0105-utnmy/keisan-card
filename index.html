@@ -43,7 +43,7 @@
           <span class="mode-number">②</span><span class="mode-info"><strong>ひき算 その1</strong><small>こたえが1〜9</small></span><span class="mode-count">45もん</span><span class="mode-arrow">›</span>
         </button>
         <button class="mode-card" data-mode="3" type="button">
-          <span class="mode-number">③</span><span class="mode-info"><strong>たし算 その2</strong><small>こたえが11〜19</small></span><span class="mode-count">54もん</span><span class="mode-arrow">›</span>
+          <span class="mode-number">③</span><span class="mode-info"><strong>たし算 その2</strong><small>こたえが11〜19</small></span><span class="mode-count">36もん</span><span class="mode-arrow">›</span>
         </button>
         <button class="mode-card" data-mode="4" type="button">
           <span class="mode-number">④</span><span class="mode-info"><strong>ひき算 その2</strong><small>10だいからひく</small></span><span class="mode-count">36もん</span><span class="mode-arrow">›</span>
@@ -95,6 +95,13 @@
       <div id="history-list" class="history-list"></div>
       <button id="clear-records" class="danger-button" type="button">きろくを けす</button>
       <p class="storage-note">※記録はこのiPhone・iPadのブラウザ内に保存されます。端末やブラウザを変えると共有されません。</p>
+    </section>
+
+    <section id="record-detail-screen" class="screen" aria-labelledby="record-detail-title">
+      <div class="screen-heading-row"><button id="detail-back" class="back-button" type="button">‹ きろく</button><h2 id="record-detail-title">チャレンジの詳細</h2></div>
+      <div id="detail-summary" class="detail-summary"></div>
+      <div class="section-heading history-heading"><h2>まちがえた問題</h2><span id="detail-mistake-count"></span></div>
+      <div id="detail-mistakes" class="detail-mistakes"></div>
     </section>
 
     <footer class="app-footer">© シマエナガのけいさんチャレンジ</footer>

@@ -4,12 +4,12 @@
   const MODES = {
     1: { name: 'たし算 その1', short: '① たし算', count: 45 },
     2: { name: 'ひき算 その1', short: '② ひき算', count: 45 },
-    3: { name: 'たし算 その2', short: '③ たし算', count: 54 },
+    3: { name: 'たし算 その2', short: '③ たし算', count: 36 },
     4: { name: 'ひき算 その2', short: '④ ひき算', count: 36 }
   };
   const STORAGE_KEY = 'shimaenaga-keisan-records-v1';
   const $ = (id) => document.getElementById(id);
-  const screens = ['home-screen', 'quiz-screen', 'result-screen', 'records-screen'];
+  const screens = ['home-screen', 'quiz-screen', 'result-screen', 'records-screen', 'record-detail-screen'];
   let state = null;
   let feedbackTimer = null;
   let clockTimer = null;
@@ -56,6 +56,7 @@
       mistakes: 0,
       firstTryCorrect: 0,
       attemptsForCurrent: 0,
+      wrongProblems: {},
       startedAt: Date.now(),
       locked: false
     };
@@ -73,16 +74,18 @@
     $('progress-label').textContent = `${state.index + 1} / ${state.problems.length}もん`;
     $('progress-fill').style.width = `${(state.index / state.problems.length) * 100}%`;
     let answers;
-    if (state.mode === 1) answers = Array.from({ length: 9 }, (_, i) => i + 2); // 2〜10
+    if (state.mode === 1) answers = Array.from({ length: 10 }, (_, i) => i + 1); // 1〜10
     else if (state.mode === 3) answers = Array.from({ length: 9 }, (_, i) => i + 11); // 11〜19
     else answers = Array.from({ length: 9 }, (_, i) => i + 1); // 1〜9
     const grid = $('answer-grid');
     grid.replaceChildren();
+    grid.classList.toggle('mode-one-grid', state.mode === 1);
     answers.forEach(answer => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'answer-button';
       button.textContent = String(answer);
+      button.dataset.answer = String(answer);
       button.setAttribute('aria-label', `答え ${answer}`);
       button.addEventListener('click', () => chooseAnswer(answer));
       grid.appendChild(button);
@@ -96,6 +99,11 @@
     if (answer !== problem.answer) {
       state.mistakes++;
       state.attemptsForCurrent++;
+      const problemKey = `${problem.a}${problem.op}${problem.b}`;
+      if (!state.wrongProblems[problemKey]) state.wrongProblems[problemKey] = { a: problem.a, op: problem.op, b: problem.b, answer: problem.answer, attempts: 0, wrongAnswers: [] };
+      state.wrongProblems[problemKey].attempts++;
+      if (!Array.isArray(state.wrongProblems[problemKey].wrongAnswers)) state.wrongProblems[problemKey].wrongAnswers = [];
+      state.wrongProblems[problemKey].wrongAnswers.push(answer);
       setFeedback('wrong', '❌ おしい！ もういちど');
       return;
     }
@@ -122,6 +130,8 @@
       elapsedMs,
       accuracy,
       mistakes: state.mistakes,
+      wrongProblems: Object.values(state.wrongProblems),
+      wrongProblemCount: Object.keys(state.wrongProblems).length,
       total,
       date: new Date().toISOString()
     };
@@ -160,19 +170,59 @@
       const empty = document.createElement('div'); empty.className = 'empty-records'; empty.textContent = 'まだ記録がないよ。まずは1回チャレンジしてみよう！'; $('history-list').appendChild(empty);
     } else {
       records.history.slice(0, 20).forEach(item => {
-        const row = document.createElement('div'); row.className = 'history-row';
+        const row = document.createElement('button'); row.type = 'button'; row.className = 'history-row';
         const info = document.createElement('div');
         const title = document.createElement('strong'); title.textContent = MODES[item.mode].name;
         const date = document.createElement('small'); date.textContent = new Date(item.date).toLocaleString('ja-JP', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-        info.append(title, date);
-        const time = document.createElement('span'); time.className = 'history-time'; time.textContent = `${formatTime(item.elapsedMs)}　${item.accuracy}%`;
-        row.append(info, time); $('history-list').appendChild(row);
+        const missed = document.createElement('span'); missed.className = 'history-mistakes';
+        missed.textContent = Number.isInteger(item.wrongProblemCount) ? `まちがえた問題 ${item.wrongProblemCount}問` : 'まちがえた問題数：旧記録のため不明';
+        info.append(title, date, missed);
+        const time = document.createElement('span'); time.className = 'history-time'; time.textContent = `${formatTime(item.elapsedMs)}　${item.accuracy}%　›`;
+        row.append(info, time); row.addEventListener('click', () => renderRecordDetail(item)); $('history-list').appendChild(row);
       });
     }
   }
+  function renderRecordDetail(item) {
+    const summary = $('detail-summary');
+    summary.replaceChildren();
+    [
+      ['かかった時間', formatTime(item.elapsedMs)],
+      ['正答率', `${item.accuracy}%`],
+      ['まちがえた問題', Number.isInteger(item.wrongProblemCount) ? `${item.wrongProblemCount}問` : '不明']
+    ].forEach(([label, value]) => {
+      const cell = document.createElement('div');
+      const strong = document.createElement('strong'); strong.textContent = value;
+      const span = document.createElement('span'); span.textContent = label;
+      cell.append(strong, span); summary.appendChild(cell);
+    });
+    $('detail-mistake-count').textContent = 'この回のまちがい';
+    const list = $('detail-mistakes'); list.replaceChildren();
+    if (!Array.isArray(item.wrongProblems)) {
+      const note = document.createElement('div'); note.className = 'empty-records';
+      note.textContent = 'この記録は以前のバージョンで保存されたため、まちがえた問題の詳細は残っていません。';
+      list.appendChild(note);
+    } else if (!item.wrongProblems.length) {
+      const note = document.createElement('div'); note.className = 'detail-empty'; note.textContent = 'すばらしい！まちがえた問題はなかったよ。';
+      list.appendChild(note);
+    } else {
+      item.wrongProblems.forEach(problem => {
+        const row = document.createElement('div'); row.className = 'detail-mistake-row';
+        const expression = document.createElement('strong'); expression.textContent = `${problem.a} ${problem.op} ${problem.b} ＝ ？`;
+        const answers = document.createElement('span');
+        const wrongAnswers = Array.isArray(problem.wrongAnswers) ? problem.wrongAnswers : [];
+        answers.textContent = wrongAnswers.length
+          ? `選んだ答え：${wrongAnswers.join('・')} ／ 正解：${problem.answer}`
+          : `正解：${problem.answer}`;
+        row.append(expression, answers); list.appendChild(row);
+      });
+    }
+    showScreen('record-detail-screen');
+  }
+
   document.querySelectorAll('.mode-card').forEach(button => button.addEventListener('click', () => startMode(Number(button.dataset.mode))));
   $('records-open').addEventListener('click', () => { renderRecords(); showScreen('records-screen'); });
   $('records-back').addEventListener('click', () => showScreen('home-screen'));
+  $('detail-back').addEventListener('click', () => { renderRecords(); showScreen('records-screen'); });
   $('quit-quiz').addEventListener('click', () => {
     if (confirm('このチャレンジをやめてホームにもどる？ 記録は保存されません。')) {
       clearInterval(clockTimer); clearTimeout(feedbackTimer); state = null; showScreen('home-screen');

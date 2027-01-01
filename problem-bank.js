@@ -14,8 +14,7 @@
       for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) if (a - b >= 1 && a - b <= 9) add(a, '−', b);
       for (let b = 1; b <= 9; b++) add(10, '−', b);
     } else if (mode === 3) {
-      for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) if (a + b >= 11 && a + b <= 19) add(a, '+', b);
-      for (let n = 1; n <= 9; n++) { add(10, '+', n); add(n, '+', 10); }
+      for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) if (a + b >= 11 && a + b <= 18) add(a, '+', b);
     } else if (mode === 4) {
       for (let a = 11; a <= 18; a++) for (let b = 1; b <= 9; b++) if (a - b >= 1 && a - b <= 9) add(a, '−', b);
     } else {
