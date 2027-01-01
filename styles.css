@@ -60,8 +60,8 @@ h1 { margin: 0; font-size: clamp(24px, 6vw, 34px); line-height: 1.45; letter-spa
 .feedback.correct { color: var(--mint-strong); background: var(--mint); }
 .feedback.wrong { color: var(--coral-strong); background: var(--coral); }
 .answer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.answer-grid.mode-one-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.answer-grid.mode-one-grid .answer-button[data-answer="10"] { grid-column: 4; grid-row: 2; }
+.answer-grid.mode-one-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.answer-grid.mode-one-grid .answer-button[data-answer="10"] { grid-column: 2; }
 .answer-button { min-height: clamp(61px, 15vw, 78px); border: 1.7px solid #d7e5e1; border-radius: 18px; background: #fff; color: #405358; font-size: clamp(25px, 7vw, 32px); font-weight: 850; box-shadow: 0 4px 0 rgba(87, 111, 106, .12); cursor: pointer; touch-action: manipulation; }
 .answer-button:focus-visible, button:focus-visible { outline: 3px solid #6eaaa6; outline-offset: 3px; }
 .answer-button:disabled { opacity: .65; }

@@ -104,7 +104,7 @@
       state.wrongProblems[problemKey].attempts++;
       if (!Array.isArray(state.wrongProblems[problemKey].wrongAnswers)) state.wrongProblems[problemKey].wrongAnswers = [];
       state.wrongProblems[problemKey].wrongAnswers.push(answer);
-      setFeedback('wrong', '❌ おしい！ もういちど');
+      setFeedback('wrong', `❌ おしい！「${answer}」をえらんだよ。もういちど！`);
       return;
     }
     if (state.attemptsForCurrent === 0) state.firstTryCorrect++;
