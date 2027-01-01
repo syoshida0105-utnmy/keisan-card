@@ -8,6 +8,8 @@
     4: { name: 'ひき算 その2', short: '④ ひき算', count: 36 }
   };
   const STORAGE_KEY = 'shimaenaga-keisan-records-v1';
+  const DEBUG_STORAGE_KEY = 'shimaenaga-keisan-debug-records-v1';
+  const DEBUG_PASSWORD = '3104';
   const $ = (id) => document.getElementById(id);
   const screens = ['home-screen', 'quiz-screen', 'result-screen', 'records-screen', 'record-detail-screen'];
   let state = null;
@@ -25,6 +27,7 @@
     } catch (_) { return { best: {}, history: [] }; }
   }
   function saveRecords(records) { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+  function readDebugRecords() { try { const value = JSON.parse(localStorage.getItem(DEBUG_STORAGE_KEY) || '[]'); return Array.isArray(value) ? value : []; } catch (_) { return []; } }
   function formatTime(ms) {
     const seconds = Math.floor(ms / 1000);
     const minutes = Math.floor(seconds / 60);
@@ -45,12 +48,18 @@
     clearInterval(clockTimer);
     clockTimer = setInterval(updateClock, 250);
   }
+  let debugMode = false;
+  let showingDebugRecords = false;
+  let logoTapCount = 0;
+  let logoTapTimer = null;
+  let debugUnlocked = false;
   function startMode(mode) {
     clearTimeout(feedbackTimer);
     clearInterval(clockTimer);
     const all = bank.makeProblems(mode);
     state = {
       mode,
+      debug: debugMode,
       problems: bank.shuffle(all),
       index: 0,
       mistakes: 0,
@@ -60,7 +69,8 @@
       startedAt: Date.now(),
       locked: false
     };
-    $('quiz-mode-label').textContent = MODES[mode].short;
+    $('quiz-mode-label').textContent = MODES[mode].short + (state.debug ? ' 【デバッグ】' : '');
+    $('debug-complete').hidden = !state.debug;
     setFeedback('', '');
     showScreen('quiz-screen');
     renderQuestion();
@@ -122,10 +132,11 @@
   function finishMode() {
     clearInterval(clockTimer);
     clearTimeout(feedbackTimer);
-    const elapsedMs = currentElapsed();
+    const elapsedMs = state.debug ? null : currentElapsed();
     const total = state.problems.length;
     const accuracy = Math.round((state.firstTryCorrect / total) * 100);
     const record = {
+      debug: !!state.debug,
       mode: state.mode,
       elapsedMs,
       accuracy,
@@ -135,23 +146,37 @@
       total,
       date: new Date().toISOString()
     };
-    const records = readRecords();
-    const oldBest = records.best[state.mode];
-    const isBest = !oldBest || elapsedMs < oldBest.elapsedMs || (elapsedMs === oldBest.elapsedMs && accuracy > oldBest.accuracy);
-    if (isBest) records.best[state.mode] = record;
-    records.history.unshift(record);
-    records.history = records.history.slice(0, 100);
-    saveRecords(records);
+    let isBest = false;
+    // Both modes use the same record object and mistake-capture pipeline.
+    // Debug records are isolated in their own store and never affect normal bests.
+    if (state.debug) {
+      const debugRecords = readDebugRecords();
+      debugRecords.unshift(record);
+      localStorage.setItem(DEBUG_STORAGE_KEY, JSON.stringify(debugRecords.slice(0, 100)));
+    } else {
+      const records = readRecords();
+      const oldBest = records.best[state.mode];
+      isBest = !oldBest || elapsedMs < oldBest.elapsedMs || (elapsedMs === oldBest.elapsedMs && accuracy > oldBest.accuracy);
+      if (isBest) records.best[state.mode] = record;
+      records.history.unshift(record);
+      records.history = records.history.slice(0, 100);
+      saveRecords(records);
+    }
     $('progress-fill').style.width = '100%';
-    $('result-time').textContent = formatTime(elapsedMs);
+    $('result-time').textContent = state.debug ? '記録なし' : formatTime(elapsedMs);
     $('result-accuracy').textContent = accuracy + '%';
     $('result-mistakes').textContent = state.mistakes + '回';
     $('result-count').textContent = total + '問';
-    $('best-message').textContent = isBest ? '🎉 この計算の最高記録を更新！' : 'さいごまで よくがんばったね！';
+    $('best-message').textContent = state.debug ? 'デバッグ記録に保存しました。通常の記録・ベスト記録には反映されません。'  : (isBest ? '🎉 この計算の最高記録を更新！' : 'さいごまで よくがんばったね！');
     showScreen('result-screen');
   }
   function renderRecords() {
     const records = readRecords();
+    const debugRecords = readDebugRecords();
+    $('records-view-toggle').hidden = !debugUnlocked;
+    $('records-view-toggle').textContent = showingDebugRecords ? '通常の記録を見る' : `デバッグ記録を見る（${debugRecords.length}）`;
+    $('best-list').hidden = showingDebugRecords;
+    $('clear-records').textContent = showingDebugRecords ? 'デバッグ記録を けす' : 'きろくを けす';
     $('best-list').replaceChildren();
     Object.keys(MODES).forEach(key => {
       const best = records.best[key];
@@ -166,10 +191,11 @@
       row.append(no, name, value); $('best-list').appendChild(row);
     });
     $('history-list').replaceChildren();
-    if (!records.history.length) {
+    const history = showingDebugRecords ? debugRecords : records.history;
+    if (!history.length) {
       const empty = document.createElement('div'); empty.className = 'empty-records'; empty.textContent = 'まだ記録がないよ。まずは1回チャレンジしてみよう！'; $('history-list').appendChild(empty);
     } else {
-      records.history.slice(0, 20).forEach(item => {
+      history.slice(0, 20).forEach(item => {
         const row = document.createElement('button'); row.type = 'button'; row.className = 'history-row';
         const info = document.createElement('div');
         const title = document.createElement('strong'); title.textContent = MODES[item.mode].name;
@@ -177,7 +203,7 @@
         const missed = document.createElement('span'); missed.className = 'history-mistakes';
         missed.textContent = Number.isInteger(item.wrongProblemCount) ? `まちがえた問題 ${item.wrongProblemCount}問` : 'まちがえた問題数：旧記録のため不明';
         info.append(title, date, missed);
-        const time = document.createElement('span'); time.className = 'history-time'; time.textContent = `${formatTime(item.elapsedMs)}　${item.accuracy}%　›`;
+        const time = document.createElement('span'); time.className = 'history-time'; time.textContent = `${item.debug ? 'デバッグ' : formatTime(item.elapsedMs)}　${item.accuracy}%　›`;
         row.append(info, time); row.addEventListener('click', () => renderRecordDetail(item)); $('history-list').appendChild(row);
       });
     }
@@ -186,7 +212,7 @@
     const summary = $('detail-summary');
     summary.replaceChildren();
     [
-      ['かかった時間', formatTime(item.elapsedMs)],
+      ['かかった時間', item.debug || item.elapsedMs == null ? '記録なし' : formatTime(item.elapsedMs)],
       ['正答率', `${item.accuracy}%`],
       ['まちがえた問題', Number.isInteger(item.wrongProblemCount) ? `${item.wrongProblemCount}問` : '不明']
     ].forEach(([label, value]) => {
@@ -219,6 +245,17 @@
     showScreen('record-detail-screen');
   }
 
+  $('records-view-toggle').addEventListener('click', () => { showingDebugRecords = !showingDebugRecords; renderRecords(); });
+  $('debug-complete').addEventListener('click', () => {
+    if (!state || !state.debug || state.locked) return;
+    clearTimeout(feedbackTimer);
+    state.firstTryCorrect += state.problems.length - state.index;
+    state.index = state.problems.length;
+    state.attemptsForCurrent = 0;
+    state.locked = false;
+    setFeedback('correct', 'デバッグ：のこりの問題を正解にしました');
+    finishMode();
+  });
   document.querySelectorAll('.mode-card').forEach(button => button.addEventListener('click', () => startMode(Number(button.dataset.mode))));
   $('records-open').addEventListener('click', () => { renderRecords(); showScreen('records-screen'); });
   $('records-back').addEventListener('click', () => showScreen('home-screen'));
@@ -231,7 +268,25 @@
   $('retry-mode').addEventListener('click', () => startMode(state.mode));
   $('home-from-result').addEventListener('click', () => { state = null; showScreen('home-screen'); });
   $('clear-records').addEventListener('click', () => {
-    if (confirm('保存した最高記録と履歴をすべて消す？')) { localStorage.removeItem(STORAGE_KEY); renderRecords(); }
+    if (showingDebugRecords) { if (confirm('デバッグ記録をすべて消す？')) localStorage.removeItem(DEBUG_STORAGE_KEY); }
+    else if (confirm('保存した最高記録と履歴をすべて消す？')) localStorage.removeItem(STORAGE_KEY);
+    renderRecords();
+  });
+
+  // Hidden developer entry: tap the small brand bird five times within 10 seconds.
+  $('debug-entry').addEventListener('click', event => {
+    event.preventDefault();
+    logoTapCount++;
+    clearTimeout(logoTapTimer);
+    logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 10000);
+    if (logoTapCount >= 5) {
+      logoTapCount = 0; clearTimeout(logoTapTimer);
+      const entered = window.prompt('デバッグ用パスワード');
+      if (entered === DEBUG_PASSWORD) {
+        debugUnlocked = true; debugMode = true; showingDebugRecords = true;
+        alert('デバッグモードを有効にしました。記録画面からデバッグ記録を確認できます。');
+      } else if (entered !== null) alert('パスワードが違います。');
+    }
   });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

@@ -14,7 +14,7 @@
 <body>
   <main class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#home" aria-label="ホームへ">
+      <a class="brand" id="debug-entry" href="#home" aria-label="ホームへ">
         <img src="shimaenaga.svg" alt="" class="brand-bird">
         <span>けいさんチャレンジ</span>
       </a>
@@ -67,6 +67,7 @@
       <div id="answer-grid" class="answer-grid" aria-label="答えを選ぶ"></div>
       <p id="elapsed" class="elapsed">けいかじかん　00:00</p>
       <div class="quiz-hint">こたえを ひとつ おしてね</div>
+      <button id="debug-complete" class="debug-complete-button" type="button" hidden>ここから先を ぜんぶ正解にする</button>
     </section>
 
     <section id="result-screen" class="screen" aria-labelledby="result-title">
@@ -90,6 +91,7 @@
     <section id="records-screen" class="screen" aria-labelledby="records-title">
       <div class="screen-heading-row"><button id="records-back" class="back-button" type="button">‹ ホーム</button><h2 id="records-title">きろく</h2></div>
       <p class="records-intro">この端末に保存されたチャレンジ記録だよ。</p>
+      <button id="records-view-toggle" class="records-view-toggle" type="button" hidden>デバッグ記録を見る</button>
       <div id="best-list" class="best-list"></div>
       <div class="section-heading history-heading"><h2>さいきんのチャレンジ</h2><span>新しい順</span></div>
       <div id="history-list" class="history-list"></div>
